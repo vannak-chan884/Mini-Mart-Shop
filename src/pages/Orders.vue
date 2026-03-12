@@ -38,22 +38,25 @@
           :to="{ name: 'OrderDetail', params: { id: order.id } }"
           class="block bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition p-5 no-underline"
         >
-          <!-- Top row: invoice + status badge -->
+          <!-- Top row: invoice + payment status badge -->
           <div class="flex items-start justify-between mb-2">
             <div>
               <p class="font-bold text-gray-900 text-sm">{{ order.invoice_no }}</p>
               <p class="text-xs text-gray-400 mt-0.5">{{ formatDate(order.created_at) }}</p>
             </div>
-            <!-- Status badge — most important info -->
             <span :class="statusBadgeClass(order.status)" class="text-xs font-bold px-3 py-1 rounded-full">
               {{ statusLabel(order.status) }}
             </span>
           </div>
 
-          <!-- Payment method pill (smaller, secondary) -->
-          <div class="mb-3">
+          <!-- Payment method + Delivery status pills -->
+          <div class="flex items-center gap-2 mb-3 flex-wrap">
             <span :class="paymentBadgeClass(order.payment_method)" class="text-xs font-medium px-2 py-0.5 rounded-lg">
               {{ paymentLabel(order.payment_method) }}
+            </span>
+            <!-- Delivery badge — shown for ALL orders (cash + KHQR) -->
+            <span :class="deliveryBadgeClass(order.delivery_status)" class="text-xs font-bold px-2 py-0.5 rounded-lg">
+              {{ deliveryLabel(order.delivery_status) }}
             </span>
           </div>
 
@@ -126,7 +129,7 @@ function formatDate(dt) {
   })
 }
 
-// ── Status ────────────────────────────────────────────────
+// ── Payment status ─────────────────────────────────────────
 function statusLabel(status) {
   if (status === 'pending')    return '🟡 Pending'
   if (status === 'delivering') return '🔵 Delivering'
@@ -143,17 +146,30 @@ function statusBadgeClass(status) {
   return 'bg-gray-100 text-gray-600'
 }
 
-// ── Payment method ────────────────────────────────────────
+// ── Payment method ─────────────────────────────────────────
 function paymentLabel(method) {
-  if (method === 'cash')      return '💵 Cash on Delivery'
-  if (method === 'khqr')      return '🏦 KHQR'
-  if (method === 'khqr_usd')  return '🏦 KHQR USD'
-  if (method === 'khqr_khr')  return '🏦 KHQR KHR'
+  if (method === 'cash')     return '💵 Cash on Delivery'
+  if (method === 'khqr')     return '🏦 KHQR'
+  if (method === 'khqr_usd') return '🏦 KHQR USD'
+  if (method === 'khqr_khr') return '🏦 KHQR KHR'
   return method
 }
 
 function paymentBadgeClass(method) {
   if (method === 'cash') return 'bg-orange-50 text-orange-600'
   return 'bg-blue-50 text-blue-600'
+}
+
+// ── Delivery status (ALL orders: cash + KHQR) ──────────────
+function deliveryLabel(status) {
+  if (status === 'delivering') return '🚚 Out for Delivery'
+  if (status === 'delivered')  return '✅ Delivered'
+  return '📦 Preparing'
+}
+
+function deliveryBadgeClass(status) {
+  if (status === 'delivering') return 'bg-blue-50 text-blue-700'
+  if (status === 'delivered')  return 'bg-green-50 text-green-700'
+  return 'bg-gray-50 text-gray-500'
 }
 </script>
